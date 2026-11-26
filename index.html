@@ -31,7 +31,7 @@ body.oncover .top,body.oncover .home{display:none}
 .band h2{font-size:26px;font-weight:800;line-height:1.35;letter-spacing:-.015em}
 .bsub{font-size:16px;color:rgba(255,255,255,.85);line-height:1.5;margin-top:2px}
 .body{border-left:4px solid var(--green);padding:6px 0 4px 16px;margin-top:30px;display:grid;gap:36px}
-.body.plain{border-left:0;padding:0 4px;margin-top:34px}
+.body.plain{border-left:0;padding:0 4px;margin-top:36px}
 ol.qnum{list-style:none;display:grid;gap:22px}
 ol.qnum li{display:flex;gap:6px;font-size:19px;font-weight:700;color:var(--ink);line-height:1.6}
 ol.qnum .n{flex:0 0 auto;min-width:1.6em}
@@ -69,11 +69,13 @@ table.form td.blank{min-width:120px;height:52px;background:var(--white)}
 ul.bib{list-style:none;display:grid;gap:14px}
 .cite{color:var(--ink);font-weight:600}
 .cite+.cite{color:var(--body);font-weight:500}
-.pager{display:flex;justify-content:space-between;gap:12px;margin-top:36px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:32px}
+.body.plain+.pager{margin-top:36px}
 .pg{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:8px 22px;border-radius:999px;font-size:19px;font-weight:800;text-decoration:none}
 .pg.next{background:var(--navy);color:var(--white)}
 .pg.prev{background:var(--white);color:var(--navy);border:1px solid #C9D3E0}
-.home{position:fixed;right:16px;bottom:16px;z-index:60;display:inline-flex;align-items:center;min-height:56px;padding:8px 18px;border-radius:999px;background:var(--green);color:var(--white);font-size:19px;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(1,83,55,.28)}
+.home.off{opacity:0;visibility:hidden;pointer-events:none}
+.home{position:fixed;right:16px;bottom:16px;z-index:60;transition:opacity .15s;display:inline-flex;align-items:center;min-height:56px;padding:8px 18px;border-radius:999px;background:var(--green);color:var(--white);font-size:19px;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(1,83,55,.28)}
 @media (max-width:520px){.ttl{font-size:16px}.coverbox{padding:36px 24px;min-height:64vh}.band h2{font-size:22px}.two{grid-template-columns:1fr}.card{padding:18px 16px}.body{padding-left:12px}}
 </style></head>
 <body><header class="top"><div class="wrap topin"><span class="tbar"></span><p class="ttl">개인과 조직의 성장을 이끄는 열쇠, <em>코칭</em></p></div></header>
@@ -92,13 +94,14 @@ ul.bib{list-style:none;display:grid;gap:14px}
 <a class="home" href="#p0" data-p="0">▲ 처음으로</a>
 <script>
 (function(){
-  var pages=[].slice.call(document.querySelectorAll('.page')),chips=[].slice.call(document.querySelectorAll('.chip'));
+  var home=document.querySelector('.home'),pages=[].slice.call(document.querySelectorAll('.page')),chips=[].slice.call(document.querySelectorAll('.chip'));
   function show(n){
     n=Math.max(0,Math.min(pages.length-1,n|0));
     document.body.classList.toggle('oncover',n===0);
     pages.forEach(function(p){p.classList.toggle('on',+p.dataset.p===n)});
     chips.forEach(function(c){var on=+c.dataset.p===n;c.classList.toggle('on',on);if(on&&c.scrollIntoView)c.scrollIntoView({block:'nearest',inline:'center'})});
     window.scrollTo(0,0);
+    clash();
   }
   function fromHash(){var m=/^#p(\d+)$/.exec(location.hash);show(m?+m[1]:0)}
   document.addEventListener('click',function(ev){
@@ -110,6 +113,19 @@ ul.bib{list-style:none;display:grid;gap:14px}
     show(n);
   });
   window.addEventListener('popstate',fromHash);
+  function clash(){
+    if(!home)return;
+    home.classList.remove('off');
+    var h=home.getBoundingClientRect(),hit=false;
+    [].forEach.call(document.querySelectorAll('.page.on .pg'),function(b){
+      var r=b.getBoundingClientRect();
+      if(r.width&&r.left<h.right+12&&r.right>h.left-12&&r.top<h.bottom+48&&r.bottom>h.top-48)hit=true;
+    });
+    home.classList.toggle('off',hit);
+  }
+  window.addEventListener('scroll',clash,{passive:true});
+  window.addEventListener('resize',clash);
   fromHash();
+  clash();
 })();
 </script></body></html>
